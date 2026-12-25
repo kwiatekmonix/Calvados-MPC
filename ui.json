@@ -1,0 +1,49 @@
+{
+ "kit": {
+  "theme": "mpc-red"
+ },
+ "qlinkGroups": "rows",
+ "style": {
+  "background": "ff120a04",
+  "text": "fffff6ea",
+  "muted": "ffc9ad90",
+  "accent": "ffe8962e"
+ },
+ "pages": [
+  {
+   "name": "MAIN",
+   "background": "p0.png",
+   "controls": [
+    {
+     "param": "Cab",
+     "widget": "switch"
+    },
+    {
+     "param": "Mic Edge",
+     "widget": "knob"
+    },
+    {
+     "param": "Distance",
+     "widget": "knob"
+    },
+    {
+     "param": "Sustain",
+     "widget": "knob"
+    },
+    {
+     "param": "Low Cut",
+     "widget": "knob"
+    },
+    {
+     "param": "High Cut",
+     "widget": "knob"
+    },
+    {
+     "param": "Level",
+     "widget": "knob"
+    },
+    "empty"
+   ]
+  }
+ ]
+}
