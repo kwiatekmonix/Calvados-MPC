@@ -1,6 +1,6 @@
 # Calvados
 
-**[Paczka do instalacji](release/Calvados_1.0.0_MPC.zip)** · **[Instrukcja obsługi (PL)](INSTRUKCJA.md)** · MIT
+**[Paczka do instalacji](release/Calvados_1.1.0_MPC.zip)** · **[Instrukcja obsługi (PL)](INSTRUKCJA.md)** · MIT
 
 Guitar speaker cabinet for the Akai MPC (insert effect), with a sustain control. By Ml Dean.
 
@@ -14,6 +14,7 @@ Guitar speaker cabinet for the Akai MPC (insert effect), with a sustain control.
 | Sustain | lifts the decaying part of a note; 0 = off |
 | Low Cut / High Cut | trim the lows and highs |
 | Level | output level |
+| Blend | parallel mix: 0 = untouched input, 100 = cabinet only (default) |
 
 The cabinets are synthesized (chains of biquad filters tuned by hand). No impulse responses are used, and they are not
 exact copies of any real cabinet. Put it after a distortion or a preamp, for example [Cider](https://github.com/kwiatekmonix/Cider-MPC).

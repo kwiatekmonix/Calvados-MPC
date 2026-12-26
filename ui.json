@@ -42,7 +42,10 @@
      "param": "Level",
      "widget": "knob"
     },
-    "empty"
+    {
+     "param": "Blend",
+     "widget": "knob"
+    }
    ]
   }
  ]

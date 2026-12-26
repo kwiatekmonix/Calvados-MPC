@@ -4,6 +4,11 @@
 // responses), then microphone position, distance and low / high cut. "Sustain"
 // lifts the decaying part of a note ahead of the cabinet.
 
+//
+// Blend mixes in the untouched input. That dry path goes through one all-pass
+// filter (flat level) at each high-pass / low-pass corner of the cabinet and of
+// the cut controls, so it stays in phase with the cabinet.
+
 #include "mpc_plugin.h"
 
 #include <cmath>
@@ -12,7 +17,7 @@
 
 namespace {
 
-enum ParamIndex { kLevel = 0, kCab, kMic, kDist, kLow, kHigh, kSustain, kNumParams };
+enum ParamIndex { kLevel = 0, kCab, kMic, kDist, kLow, kHigh, kSustain, kBlend, kNumParams };
 
 constexpr double kPi = 3.14159265358979323846;
 constexpr int kMaxStages = 16, kCabs = 4;
@@ -90,6 +95,7 @@ public:
         addParam(mpc::logParam("lowcut", "Low Cut", 20, 200, 130, "Hz", 0));
         addParam(mpc::logParam("highcut", "High Cut", 3000, 12000, 12000, "Hz", 0));
         addParam(mpc::floatParam("sustain", "Sustain", 0, 10, 3, "", 1));
+        addParam(mpc::floatParam("blend", "Blend", 0, 100, 100, "%", 0));
 
         // her presets from Reaper
         addProgram("Greenback", {0, 2, 7,  3,   130, 12000, 3});
@@ -109,6 +115,7 @@ public:
     {
         clearFilters();
         env_ = 0; cab_ = -1; mic_ = dist_ = low_ = high_ = -1;
+        blend_ = -1;
         gain_ = -1;
     }
 
@@ -121,6 +128,10 @@ public:
         const float target = db(kCabTable[cab_].trim + get(kLevel));
         if (gain_ < 0) gain_ = target;
         const float step = (target - gain_) / ctx.numFrames;
+        const float blendT = get(kBlend) / 100.0f;
+        if (blend_ < 0) blend_ = blendT;
+        const float blendStep = (blendT - blend_) / ctx.numFrames;
+        const bool mix = blend_ < 1.0f || blendT < 1.0f;       // at 100 % the output is left untouched
         const float k = get(kSustain) * 0.065f;                 // 10: about 3:1
         const float ref = db(-10.8f), floor = db(-52.0f);
 
@@ -142,14 +153,38 @@ public:
             g = std::fmin(g, 8.0f);
 
             gain_ += step;
-            const float yl = (float)run(a * g, 0) * gain_, yr = (float)run(b * g, 1) * gain_;
+            float yl = (float)run(a * g, 0) * gain_, yr = (float)run(b * g, 1) * gain_;
+            // the dry path always runs, so turning Blend does not click
+            const float dl = (float)align(a, 0), dr = (float)align(b, 1);
+            blend_ += blendStep;
+            if (mix) { yl = dl + blend_ * (yl - dl); yr = dr + blend_ * (yr - dr); }
             oL[i] = oR ? yl : 0.5f * (yl + yr);
             if (oR) oR[i] = yr;
         }
     }
 
 private:
-    void clearFilters() { for (int ch = 0; ch < 2; ++ch) for (int s = 0; s < kMaxStages; ++s) z_[ch][s] = State(); }
+    static Coef allpass(double f, double fs)
+    {
+        const double k = std::tan(kPi * std::fmin(f, 0.45 * fs) / fs);
+        Coef a; a.b0 = (k - 1) / (k + 1); a.b1 = 1; a.a1 = a.b0;
+        return a;
+    }
+
+    inline double align(double x, int ch)
+    {
+        State* z = alignZ_[ch];
+        for (int s = 0; s < nAlign_; ++s)
+        {
+            const Coef& c = alignCoef_[s];
+            const double y = c.b0 * x + z[s].z1;
+            z[s].z1 = c.b1 * x - c.a1 * y;
+            x = y;
+        }
+        return x;
+    }
+
+    void clearFilters() { for (auto& ch : alignZ_) for (State& s : ch) s = State(); for (int ch = 0; ch < 2; ++ch) for (int s = 0; s < kMaxStages; ++s) z_[ch][s] = State(); }
 
     // coefficients are recomputed only when a control has moved
     void update()
@@ -167,6 +202,11 @@ private:
         coef_[n++] = rbj(HP, low, 0, 0.707, fs_);
         coef_[n++] = rbj(LP, high, 0, 0.707, fs_);
         n_ = n;
+        nAlign_ = 0;
+        for (int s = 0; s < c.n; ++s)
+            if (c.s[s].t == HP || c.s[s].t == LP) alignCoef_[nAlign_++] = allpass(c.s[s].f, fs_);
+        alignCoef_[nAlign_++] = allpass(low, fs_);
+        alignCoef_[nAlign_++] = allpass(high, fs_);
     }
 
     inline double run(double x, int ch)
@@ -189,7 +229,7 @@ private:
         info.name         = "Calvados";
         info.vendor       = "Ml Dean";
         info.uniqueId     = MPC_FOURCC('M', '5', 'I', 'z');
-        info.version      = 1000;
+        info.version      = 1100;
         info.isInstrument = false;
         info.numInputs    = 2;
         info.numOutputs   = 2;
@@ -198,6 +238,11 @@ private:
     }
 
     double fs_ = 44100.0;
+    static constexpr int kAlign = 6;
+    Coef alignCoef_[kAlign];
+    State alignZ_[2][kAlign];
+    int nAlign_ = 0;
+    float blend_ = -1;
     Coef coef_[kMaxStages];
     State z_[2][kMaxStages];
     int n_ = 0, cab_ = -1;

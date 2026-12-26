@@ -1,10 +1,10 @@
-# Calvados 1.0.0 — instrukcja obsługi
+# Calvados 1.1.0 — instrukcja obsługi
 
 Calvados to symulacja kolumny gitarowej z gałką Sustain. Kolumny są zsyntezowane (filtry), nie są kopią konkretnych paczek.
 
 ## Instalacja
 
-1. Rozpakuj `release/Calvados_1.0.0_MPC.zip` i skopiuj folder `Ml Dean - VST - Calvados` do `VST2 Plugins` na dysku MPC.
+1. Rozpakuj `release/Calvados_1.1.0_MPC.zip` i skopiuj folder `Ml Dean - VST - Calvados` do `VST2 Plugins` na dysku MPC.
 2. MPC OS 3.10.1 lub nowszy. W Preferences → Enhancements włącz **Enable Enhancements** i **External Plugin Support**.
 3. Zrestartuj MPC.
 4. Dodaj Calvados w slocie **Insert**, z grupy **External Plugins**.
@@ -28,6 +28,7 @@ Gitara → przester (np. Cider) → Calvados: Sustain → kolumna → mikrofon i
 | Low Cut | 20 do 200 Hz | 130 Hz | Obcina dół |
 | High Cut | 3000 do 12000 Hz | 12000 Hz | Obcina górę |
 | Level | -18 do +18 dB | 0 dB | Głośność wyjściowa |
+| Blend | 0 do 100% | 100% | Miks z czystym sygnałem: 0 to nieprzetworzone wejście, 100 to sama kolumna. Level i Sustain nie zmieniają czystego toru |
 
 **Q-Linki:** Cab, Mic Edge, Sustain. Z Shift: Low Cut, High Cut, Level.
 
