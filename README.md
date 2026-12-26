@@ -1,6 +1,6 @@
 # Calvados
 
-**[Paczka do instalacji](release/Calvados_1.1.0_MPC.zip)** · **[Instrukcja obsługi (PL)](INSTRUKCJA.md)** · MIT
+**[Paczka do instalacji na MPC](release/Calvados_1.1.0_MPC.zip)** · **[Paczka DAW (Windows, Linux)](release/Calvados_1.1.0_DAW.zip)** · **[Instrukcja obsługi (PL)](INSTRUKCJA.md)** · MIT
 
 Guitar speaker cabinet for the Akai MPC (insert effect), with a sustain control. By Ml Dean.
 
